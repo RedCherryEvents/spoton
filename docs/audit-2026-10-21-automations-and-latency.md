@@ -200,8 +200,21 @@ as the audit.
 - **Likely cause:** the last message of any kind arrived on 2 Nov. Free-plan
   Supabase projects pause after about a week without activity. With live
   campaigns running, put the project on a paid plan so it cannot pause again.
-- **Reply time after the fix: not yet measured.** No messages have arrived since
-  the 5 Nov deploy. Baseline before (Washington DC functions, 163 automated replies
-  from 25 Sep to 2 Nov): first reply median 8.6 s, p90 12.2 s; full sequence median
-  10.1 s; each extra send about 2.0 s. To measure after, send a campaign keyword to
-  the WhatsApp number and compare with the same query.
+- **Reply time, measured.** Before: Washington DC functions, 163 automated replies
+  from 25 Sep to 2 Nov. After: Frankfurt functions, live test on 20 Nov from
+  08:56 UTC.
+
+  | | Before | After |
+  |---|---|---|
+  | First automated reply, warm | median 8.6 s (p90 12.2 s) | **2.6 s, 2.7 s** |
+  | First reply right after the database restore (cold start) | – | 8.3 s |
+  | Each extra message in a sequence | ~2.0 s | **~1.0 s** |
+
+  The test was "Hi", then a tap on SAVE – OUTsurance, then an answer. Each message
+  got exactly one reply, no flow started, and the delivered/read statuses came from
+  Meta's status webhook. OUTsurance's "What's your name?" is that campaign's own
+  configured question; the old Lead capture flow did not run. Times are measured
+  from Meta's message timestamp, which is whole seconds, so they can read up to 1 s
+  high. Warm replies now meet the 2–5 s target.
+- **Remaining limitation:** the first message after the function or database has
+  been idle can still take around 8 s (cold start).
