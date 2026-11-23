@@ -1,0 +1,207 @@
+{
+  "taken_at": "2026-11-23T08:51:28.646Z",
+  "automations": [
+    {
+      "id": "08f0c57d-8757-451c-9778-07d92495118e",
+      "user_id": "d13d7b7e-a8a0-43bd-ad14-74daf30fcf41",
+      "name": "SPOTON — Universal Welcome",
+      "description": "Catch-all for messages that match no keyword. Sends the campaign menu once per contact (tag \"SPOT ON welcomed\"); each button fires that campaign's keyword automation.",
+      "trigger_type": "new_message_received",
+      "trigger_config": {},
+      "is_active": true,
+      "execution_count": 57,
+      "last_executed_at": "2026-11-23T08:47:46.74573+00:00",
+      "created_at": "2026-09-11T07:27:39.77819+00:00",
+      "updated_at": "2026-11-23T08:47:46.74573+00:00",
+      "account_id": "cb8ab41e-7073-4da4-bed8-fe72b6491428"
+    },
+    {
+      "id": "59103186-1b13-46a1-a3e8-3eb0b0a52f87",
+      "user_id": "d13d7b7e-a8a0-43bd-ad14-74daf30fcf41",
+      "name": "test 1",
+      "description": null,
+      "trigger_type": "keyword_match",
+      "trigger_config": {
+        "keywords": [
+          "spot on"
+        ],
+        "match_type": "contains"
+      },
+      "is_active": false,
+      "execution_count": 14,
+      "last_executed_at": "2026-10-13T12:04:05.033298+00:00",
+      "created_at": "2026-09-10T15:20:57.830914+00:00",
+      "updated_at": "2026-10-26T10:58:30.343966+00:00",
+      "account_id": "cb8ab41e-7073-4da4-bed8-fe72b6491428"
+    },
+    {
+      "id": "2d81d70f-1dae-4a69-8b65-c85d32d2285e",
+      "user_id": "d13d7b7e-a8a0-43bd-ad14-74daf30fcf41",
+      "name": "Share a Coke — Win R20,000",
+      "description": "SHAREACOKE → entry (In Progress; Draft = test numbers only) → welcome → answer (≥10 chars, re-asked up to 3×) → answer saved, entry Completed → confirmation → SPOT ON closing. Repeat entrants get the duplicate reply.",
+      "trigger_type": "keyword_match",
+      "trigger_config": {
+        "keywords": [
+          "SHARE",
+          "Share"
+        ],
+        "match_type": "exact",
+        "campaign_id": "29f5b06f-8d25-44be-841d-4c3ef6bc432d",
+        "case_sensitive": false
+      },
+      "is_active": true,
+      "execution_count": 22,
+      "last_executed_at": "2026-10-30T16:04:12.773925+00:00",
+      "created_at": "2026-09-15T10:00:34.558048+00:00",
+      "updated_at": "2026-10-30T16:04:12.773925+00:00",
+      "account_id": "cb8ab41e-7073-4da4-bed8-fe72b6491428"
+    },
+    {
+      "id": "4590c1f0-0672-4a73-99a8-70a0de3df5d4",
+      "user_id": "d13d7b7e-a8a0-43bd-ad14-74daf30fcf41",
+      "name": "WINICC2027",
+      "description": null,
+      "trigger_type": "keyword_match",
+      "trigger_config": {
+        "keywords": [
+          "WINICC2027"
+        ],
+        "match_type": "contains",
+        "campaign_id": "02032135-d501-4d33-983b-2170e1d9e203"
+      },
+      "is_active": true,
+      "execution_count": 60,
+      "last_executed_at": "2026-11-23T08:49:36.793902+00:00",
+      "created_at": "2026-09-14T11:56:03.12257+00:00",
+      "updated_at": "2026-11-23T08:49:36.793902+00:00",
+      "account_id": "cb8ab41e-7073-4da4-bed8-fe72b6491428"
+    },
+    {
+      "id": "cf20a5fe-5bf9-4932-a1ab-2e7b13b44c19",
+      "user_id": "d13d7b7e-a8a0-43bd-ad14-74daf30fcf41",
+      "name": "OUTsurance — Welcome",
+      "description": "Customer sends SAVE → added to OUTsurance (open entry reused) → asked their name → told to save 08 600 60 000 and that OUTsurance will call → team notified, entry completed, SPOT ON closing.",
+      "trigger_type": "keyword_match",
+      "trigger_config": {
+        "keywords": [
+          "SAVE",
+          "Save"
+        ],
+        "match_type": "exact",
+        "campaign_id": "1358933d-5139-40e8-9745-2fad52d51729",
+        "case_sensitive": false
+      },
+      "is_active": true,
+      "execution_count": 22,
+      "last_executed_at": "2026-11-23T08:50:24.943447+00:00",
+      "created_at": "2026-10-26T10:23:49.509354+00:00",
+      "updated_at": "2026-11-23T08:50:24.943447+00:00",
+      "account_id": "cb8ab41e-7073-4da4-bed8-fe72b6491428"
+    },
+    {
+      "id": "43c644e0-3819-4f8f-a3ba-bde3131e609f",
+      "user_id": "d13d7b7e-a8a0-43bd-ad14-74daf30fcf41",
+      "name": "BMW — Test Drive Campaign Automation",
+      "description": "Customer sends BMWTEST2026 or BMW → entry added → menu (test drive / information / contact). Each choice is recorded, assigned and acknowledged, then the entry is completed and the SPOT ON closing is sent.",
+      "trigger_type": "keyword_match",
+      "trigger_config": {
+        "keywords": [
+          "BMWTEST2026",
+          "BMW"
+        ],
+        "match_type": "exact",
+        "campaign_id": "9e50677d-99f3-42d1-966f-8304582d7fa1",
+        "case_sensitive": false
+      },
+      "is_active": true,
+      "execution_count": 0,
+      "last_executed_at": null,
+      "created_at": "2026-10-14T07:43:17.551939+00:00",
+      "updated_at": "2026-10-26T11:07:29.103317+00:00",
+      "account_id": "cb8ab41e-7073-4da4-bed8-fe72b6491428"
+    }
+  ],
+  "universal_welcome_steps": [
+    {
+      "id": "4919fd42-a619-41c1-b354-43072bfa339b",
+      "automation_id": "08f0c57d-8757-451c-9778-07d92495118e",
+      "parent_step_id": null,
+      "branch": null,
+      "step_type": "condition",
+      "step_config": {
+        "node_id": "c_e5ea2abb-2ba6-4f70-9884-1fecc6811bf3",
+        "operand": "6fbb3a97-4b19-45b5-bc3b-4dcf4664da56",
+        "subject": "tag_presence"
+      },
+      "position": 0,
+      "created_at": "2026-11-23T08:45:52.421806+00:00"
+    },
+    {
+      "id": "222416ec-de84-4b65-aee5-cc1b3cfecde7",
+      "automation_id": "08f0c57d-8757-451c-9778-07d92495118e",
+      "parent_step_id": "4919fd42-a619-41c1-b354-43072bfa339b",
+      "branch": "yes",
+      "step_type": "end",
+      "step_config": {
+        "reason": "already welcomed",
+        "node_id": "c_ecb7ce8d-aece-454e-9763-86fc2833b25c"
+      },
+      "position": 0,
+      "created_at": "2026-11-23T08:45:52.421806+00:00"
+    },
+    {
+      "id": "8ec89f2f-b61c-4ddb-9678-2b8d8592b727",
+      "automation_id": "08f0c57d-8757-451c-9778-07d92495118e",
+      "parent_step_id": "4919fd42-a619-41c1-b354-43072bfa339b",
+      "branch": "no",
+      "step_type": "send_buttons",
+      "step_config": {
+        "body": "Welcome to SPOT ON! 👋\n\nWe have a few deals and competitions running right now. Tap one below to enter, or send its keyword at any time.",
+        "kind": "buttons",
+        "footer": "Powered by SpotOn",
+        "header": "SPOT ON",
+        "buttons": [
+          {
+            "id": "menu_outsurance",
+            "title": "SAVE – OUTsurance"
+          },
+          {
+            "id": "menu_icc",
+            "title": "WINICC2027 – ICC"
+          },
+          {
+            "id": "btn_3",
+            "title": "BMWTEST2026"
+          }
+        ],
+        "node_id": "c_acda0d3e-1973-4b7e-b6cd-c28abd5b9026",
+        "var_key": "answer",
+        "wait_for_reply": false
+      },
+      "position": 0,
+      "created_at": "2026-11-23T08:45:52.421806+00:00"
+    },
+    {
+      "id": "efc5f3e2-8298-4303-8793-b8ce90f77c14",
+      "automation_id": "08f0c57d-8757-451c-9778-07d92495118e",
+      "parent_step_id": "4919fd42-a619-41c1-b354-43072bfa339b",
+      "branch": "no",
+      "step_type": "add_tag",
+      "step_config": {
+        "tag_id": "6fbb3a97-4b19-45b5-bc3b-4dcf4664da56",
+        "node_id": "c_dba56055-2c33-4c27-93ed-c0343d2bc756"
+      },
+      "position": 1,
+      "created_at": "2026-11-23T08:45:52.421806+00:00"
+    }
+  ],
+  "icc_campaign": {
+    "id": "02032135-d501-4d33-983b-2170e1d9e203",
+    "name": "ICC2027",
+    "settings": {
+      "logo_url": "https://www.icc-cricket.com/tournaments/mens-t20-world-cup-2026",
+      "duplicate_rule": "whatsapp_per_day",
+      "whatsapp_number": "27798637339"
+    }
+  }
+}
