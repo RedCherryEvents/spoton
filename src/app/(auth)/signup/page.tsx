@@ -112,8 +112,8 @@ function SignupPageInner() {
             <Link
               href={
                 inviteToken
-                  ? `/login?invite=${encodeURIComponent(inviteToken)}`
-                  : "/login"
+                  ? `/admin?invite=${encodeURIComponent(inviteToken)}`
+                  : "/admin"
               }
             >
               <Button
@@ -230,8 +230,8 @@ function SignupPageInner() {
             <Link
               href={
                 inviteToken
-                  ? `/login?invite=${encodeURIComponent(inviteToken)}`
-                  : "/login"
+                  ? `/admin?invite=${encodeURIComponent(inviteToken)}`
+                  : "/admin"
               }
               className="text-primary hover:text-primary/80"
             >

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BrandLogo } from "@/components/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
+import { HeroChat } from "@/components/welcome/hero-chat";
 import { cn } from "@/lib/utils";
 
 const FORMAT_BEATS = ["1", "2", "3", "4"] as const;
@@ -19,28 +20,21 @@ export async function WelcomePage() {
             <BrandLogo className="h-8 w-auto" priority />
             <span className="sr-only">{t("brand")}</span>
           </Link>
+          {/* Accounts are invite-only, so there is no sign-up here;
+              the team signs in at /admin. */}
           <nav className="flex items-center gap-2">
             <Link
-              href="/login"
+              href="/admin"
               className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "h-10 px-3")}
             >
               {t("navSignIn")}
-            </Link>
-            <Link
-              href="/signup"
-              className={cn(buttonVariants({ size: "lg" }), "h-10 px-4")}
-            >
-              {t("navStart")}
             </Link>
           </nav>
         </div>
       </header>
 
       <main>
-        <section className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-20 pt-16 text-center sm:px-6 sm:pb-28 sm:pt-24">
-          <div className="relative mb-10 flex h-[7.25rem] w-[7.25rem] items-center justify-center rounded-2xl surface-glass shadow-[0_0_80px_oklch(0.585_0.225_27_/_0.42)]">
-            <BrandLogo className="h-11 w-auto" />
-          </div>
+        <section className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-20 pt-12 text-center sm:px-6 sm:pb-28 sm:pt-20">
           <p className="text-[11px] font-medium uppercase tracking-[0.32em] text-primary">
             {t("eyebrow")}
           </p>
@@ -50,25 +44,9 @@ export async function WelcomePage() {
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             {t("heroBody")}
           </p>
-          <div className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-            <Link
-              href="/signup"
-              className={cn(buttonVariants({ size: "lg" }), "h-11 px-6")}
-            >
-              {t("heroCta")}
-            </Link>
-            <Link
-              href="/login"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-11 px-6",
-              )}
-            >
-              {t("heroSecondary")}
-            </Link>
-          </div>
+          <HeroChat />
 
-          <dl className="mt-16 grid w-full gap-3 sm:grid-cols-3">
+          <dl className="mt-12 grid w-full gap-3 sm:grid-cols-3">
             <Stat value={t("statWaValue")} label={t("statWaLabel")} />
             <Stat value={t("statTimeValue")} label={t("statTimeLabel")} />
             <Stat value={t("statCtrValue")} label={t("statCtrLabel")} />
@@ -174,7 +152,7 @@ export async function WelcomePage() {
               {t("closeBody")}
             </p>
             <Link
-              href="/signup"
+              href="/admin"
               className={cn(buttonVariants({ size: "lg" }), "mt-8 inline-flex h-11 px-6")}
             >
               {t("closeCta")}

@@ -54,12 +54,12 @@ const ROTATED = {
 };
 
 describe("middleware — refreshed auth cookies survive redirects", () => {
-  it("carries the rotated token when redirecting a signed-in user off /login", async () => {
+  it("carries the rotated token when redirecting a signed-in user off /admin", async () => {
     mockUser = { id: "user-1" };
     refreshedCookies = [ROTATED];
 
     const res = await middleware(
-      new NextRequest("https://app.test/login"),
+      new NextRequest("https://app.test/admin"),
     );
 
     // Redirect to /dashboard…
@@ -71,7 +71,7 @@ describe("middleware — refreshed auth cookies survive redirects", () => {
     expect(res.cookies.get(ROTATED.name)?.value).toBe(ROTATED.value);
   });
 
-  it("carries the rotated token when redirecting an unauth user to /login", async () => {
+  it("carries the rotated token when redirecting an unauth user to /admin", async () => {
     mockUser = null;
     // Even on the logged-out path getUser() may emit cookie writes (e.g.
     // clearing a dead session); those must not be dropped on the redirect.
@@ -82,7 +82,7 @@ describe("middleware — refreshed auth cookies survive redirects", () => {
     );
 
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toContain("/login");
+    expect(res.headers.get("location")).toContain("/admin");
     expect(res.cookies.get(ROTATED.name)?.value).toBe("cleared");
   });
 
@@ -91,7 +91,7 @@ describe("middleware — refreshed auth cookies survive redirects", () => {
     refreshedCookies = [ROTATED];
 
     const res = await middleware(
-      new NextRequest("https://app.test/login?invite=abc123"),
+      new NextRequest("https://app.test/admin?invite=abc123"),
     );
 
     expect(res.headers.get("location")).toContain("/join/abc123");
@@ -107,8 +107,61 @@ describe("middleware — refreshed auth cookies survive redirects", () => {
     );
 
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toContain("/login");
+    expect(res.headers.get("location")).toContain("/admin");
     expect(res.cookies.get(ROTATED.name)?.value).toBe("cleared");
+  });
+
+  it("sends /login to the Home page (sign-in lives at /admin)", async () => {
+    mockUser = null;
+    refreshedCookies = [];
+
+    const res = await middleware(new NextRequest("https://app.test/login"));
+
+    expect(res.status).toBe(307);
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/");
+  });
+
+  it("sends /signup without an invite to the Home page", async () => {
+    mockUser = null;
+    refreshedCookies = [];
+
+    const res = await middleware(new NextRequest("https://app.test/signup"));
+
+    expect(res.status).toBe(307);
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/");
+  });
+
+  it("moves an invite link on /login to /admin, keeping the invite", async () => {
+    mockUser = null;
+    refreshedCookies = [];
+
+    const res = await middleware(
+      new NextRequest("https://app.test/login?invite=abc123"),
+    );
+
+    const location = new URL(res.headers.get("location")!);
+    expect(location.pathname).toBe("/admin");
+    expect(location.searchParams.get("invite")).toBe("abc123");
+  });
+
+  it("lets an invitee open /signup?invite=… to register", async () => {
+    mockUser = null;
+    refreshedCookies = [];
+
+    const res = await middleware(
+      new NextRequest("https://app.test/signup?invite=abc123"),
+    );
+
+    expect(res.headers.get("location")).toBeNull();
+  });
+
+  it("lets a signed-out visitor open /admin", async () => {
+    mockUser = null;
+    refreshedCookies = [];
+
+    const res = await middleware(new NextRequest("https://app.test/admin"));
+
+    expect(res.headers.get("location")).toBeNull();
   });
 
   it("passes through (no redirect) for a signed-in user on a protected page", async () => {

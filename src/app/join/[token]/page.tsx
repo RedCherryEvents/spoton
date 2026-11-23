@@ -259,27 +259,19 @@ export default function JoinPage() {
               >
                 Try again
               </Button>
-              <Link href="/signup">
+              <Link href="/admin">
                 <Button
                   variant="outline"
                   className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  Create a new account instead
+                  Sign in
                 </Button>
               </Link>
             </>
           ) : (
             <>
-              <Link href="/signup">
+              <Link href="/admin">
                 <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                  Create a new account instead
-                </Button>
-              </Link>
-              <Link href="/login">
-                <Button
-                  variant="outline"
-                  className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
                   Sign in
                 </Button>
               </Link>
@@ -417,7 +409,7 @@ export default function JoinPage() {
             Create account &amp; join
           </Button>
         </Link>
-        <Link href={`/login?invite=${encodeURIComponent(token!)}`}>
+        <Link href={`/admin?invite=${encodeURIComponent(token!)}`}>
           <Button
             variant="outline"
             className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"

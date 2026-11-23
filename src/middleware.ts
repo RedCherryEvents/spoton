@@ -42,6 +42,21 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  const { pathname } = request.nextUrl
+  const inviteParam = request.nextUrl.searchParams.get('invite')
+
+  // Accounts are invite-only and the sign-in page lives at /admin.
+  // The old public auth links (/login, and /signup without a team
+  // invite) send visitors to the Home page instead. An invite link
+  // keeps working: /login?invite=… moves to /admin?invite=…, and
+  // /signup?invite=… stays put so the invitee can register.
+  if (pathname === '/login' || (pathname === '/signup' && !inviteParam)) {
+    const url = request.nextUrl.clone()
+    url.pathname = inviteParam ? '/admin' : '/'
+    url.search = inviteParam ? `?invite=${encodeURIComponent(inviteParam)}` : ''
+    return withRefreshedCookies(NextResponse.redirect(url))
+  }
+
   // Auth pages - redirect to dashboard if already logged in.
   // Exception: when an invite token is in the query string we
   // send the already-signed-in user to /join/<token> instead so
@@ -49,7 +64,7 @@ export async function middleware(request: NextRequest) {
   // a forwarded invite link to someone who's already signed in
   // would silently drop them on /dashboard.
   if (user && (
-    request.nextUrl.pathname === '/login' ||
+    request.nextUrl.pathname === '/admin' ||
     request.nextUrl.pathname === '/signup' ||
     request.nextUrl.pathname === '/forgot-password'
   )) {
@@ -57,7 +72,7 @@ export async function middleware(request: NextRequest) {
     const inviteToken = request.nextUrl.searchParams.get('invite')
     if (
       inviteToken &&
-      (request.nextUrl.pathname === '/login' ||
+      (request.nextUrl.pathname === '/admin' ||
         request.nextUrl.pathname === '/signup')
     ) {
       url.pathname = `/join/${encodeURIComponent(inviteToken)}`
@@ -73,7 +88,7 @@ export async function middleware(request: NextRequest) {
   const protectedPaths = ['/dashboard', '/inbox', '/notifications', '/contacts', '/pipelines', '/broadcasts', '/campaigns', '/automations', '/flows', '/agents', '/settings']
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
-    url.pathname = '/login'
+    url.pathname = '/admin'
     return withRefreshedCookies(NextResponse.redirect(url))
   }
 
