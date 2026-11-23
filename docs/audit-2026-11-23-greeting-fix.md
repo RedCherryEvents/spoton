@@ -43,3 +43,10 @@ the first message after about 13 minutes idle).
   stays at 250 conversations a day until they are approved.
 - **BMW Test Drive campaign is still Draft.** Typing BMW gets no reply until it
   goes live.
+
+## Update: BMW button added (23 Nov)
+
+A third button, **BMW – Test Drive**, was added to both the Universal Welcome
+and the Greeting menu. Backup: `docs/greeting-fix-2026-11-23/backup-before-bmw-button.json`.
+A tap routes to the BMW automation. **The BMW campaign is still Draft, so a tap
+gets no reply until the campaign is set live.**
