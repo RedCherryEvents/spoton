@@ -327,6 +327,9 @@ export const CAMPAIGN_FLOWS: PresetFlow[] = [
 //    for it is sent in that language too.
 // 3. Change language (keyword LANGUAGE / TAAL / ULIMI / ULWIMI / PUO):
 //    sends the list again.
+// 4. Greeting menu (keyword hi / hello / hey / hallo / menu / start):
+//    the language list until a language is chosen (tag "SPOT ON
+//    language set"), the campaign menu in that language after that.
 //
 // Keywords always still work, because keyword automations run before
 // the catch-all. Menu taps arrive as normal messages whose text is the
@@ -346,6 +349,15 @@ export const LANGUAGE_CHOSEN = {
   name: 'SPOTON — Language chosen',
   description:
     'Fires when a customer taps a language in the welcome list. Saves it as a "Language: …" tag and sends the campaign menu in that language.',
+  /** Added once a language is chosen; the Greeting menu checks it. */
+  tagName: 'SPOT ON language set',
+}
+
+export const GREETING_MENU = {
+  name: 'SPOT ON — Greeting menu',
+  description:
+    'Customer says hi / hello / hey / hallo / menu / start → the language list if no language is chosen yet (tag "SPOT ON language set"), else the campaign menu in their language.',
+  keywords: ['hi', 'hello', 'hey', 'hallo', 'menu', 'start'],
 }
 
 export const CHANGE_LANGUAGE = {
@@ -392,8 +404,8 @@ export const LANGUAGE_PICKER = {
 /** Button title must contain the campaign keyword (taps are matched by title). */
 export const UNIVERSAL_WELCOME_BUTTONS = [
   { id: 'menu_outsurance', title: 'SAVE – OUTsurance', keyword: 'SAVE' },
-  // Share a Coke: add { id: 'menu_coke', title: 'SHARE – Coca-Cola', keyword: 'SHARE' } to promote it here.
-  { id: 'menu_icc', title: 'WINICC2027 – ICC', keyword: 'WINICC2027' },
+  { id: 'menu_share', title: 'SHARE – Share a Coke', keyword: 'SHARE' },
+  { id: 'menu_bmw', title: 'BMW – Test Drive', keyword: 'BMW' },
 ]
 
 export const UNIVERSAL_WELCOME_BODY =
@@ -461,11 +473,12 @@ export function languageChosenTriggerConfig() {
   return { reply_ids: [...LANGUAGE_ROW_IDS] }
 }
 
-export function languageChosenSteps(welcomedTagId: string): PresetStep[] {
+export function languageChosenSteps(welcomedTagId: string, languageSetTagId: string): PresetStep[] {
   return [
     // The tap's text is the row title ("isiZulu").
     { step_type: 'set_language', step_config: { value: '{{message.text}}' } },
     { step_type: 'add_tag', step_config: { tag_id: welcomedTagId } },
+    { step_type: 'add_tag', step_config: { tag_id: languageSetTagId } },
     campaignMenuStep(),
   ]
 }
@@ -477,4 +490,22 @@ export function changeLanguageTriggerConfig() {
 
 export function changeLanguageSteps(): PresetStep[] {
   return [languagePickerStep()]
+}
+
+/** 4. hi / hello / …: the language list until one is chosen, then the menu. */
+export function greetingMenuTriggerConfig() {
+  return { keywords: [...GREETING_MENU.keywords], match_type: 'exact' as const, case_sensitive: false }
+}
+
+export function greetingMenuSteps(welcomedTagId: string, languageSetTagId: string): PresetStep[] {
+  return [
+    {
+      step_type: 'condition',
+      step_config: { subject: 'tag_presence', operand: languageSetTagId },
+      branches: {
+        yes: [campaignMenuStep(), { step_type: 'add_tag', step_config: { tag_id: welcomedTagId } }],
+        no: [languagePickerStep(), { step_type: 'add_tag', step_config: { tag_id: welcomedTagId } }],
+      },
+    },
+  ]
 }

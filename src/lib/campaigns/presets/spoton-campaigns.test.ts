@@ -11,6 +11,8 @@ import {
   bmwSteps,
   changeLanguageSteps,
   changeLanguageTriggerConfig,
+  greetingMenuSteps,
+  greetingMenuTriggerConfig,
   languageChosenSteps,
   languageChosenTriggerConfig,
   universalWelcomeSteps,
@@ -116,28 +118,31 @@ describe("OUTsurance flow", () => {
 
 describe("Universal Welcome + language choice", () => {
   const welcome = universalWelcomeSteps("tag-welcomed");
-  const chosen = languageChosenSteps("tag-welcomed");
+  const chosen = languageChosenSteps("tag-welcomed", "tag-lang");
   const change = changeLanguageSteps();
+  const greeting = greetingMenuSteps("tag-welcomed", "tag-lang");
   // Live trigger configs of the campaign automations the buttons point at.
   const triggers = {
     SAVE: outsuranceTriggerConfig("camp-o"),
     SHARE: shareACokeTriggerConfig("camp-c"),
-    WINICC2027: { keywords: ["WINICC2027"], match_type: "contains" as const },
+    BMW: bmwTriggerConfig("camp-b"),
   };
   const allSteps = (steps: PresetStep[]): PresetStep[] =>
     steps.flatMap((s) => [s, ...allSteps(s.branches?.yes ?? []), ...allSteps(s.branches?.no ?? [])]);
 
-  it("all three pass the activation checks", () => {
+  it("all four pass the activation checks", () => {
     expect(validateTriggerForActivation("new_message_received", {})).toEqual([]);
     expect(validateTriggerForActivation("interactive_reply", languageChosenTriggerConfig())).toEqual([]);
     expect(validateTriggerForActivation("keyword_match", changeLanguageTriggerConfig())).toEqual([]);
     expect(validateStepsForActivation(welcome)).toEqual([]);
     expect(validateStepsForActivation(chosen)).toEqual([]);
     expect(validateStepsForActivation(change)).toEqual([]);
+    expect(validateTriggerForActivation("keyword_match", greetingMenuTriggerConfig())).toEqual([]);
+    expect(validateStepsForActivation(greeting)).toEqual([]);
   });
 
   it("never waits for a reply, so a typed keyword is never swallowed", () => {
-    for (const s of allSteps([...welcome, ...chosen, ...change])) {
+    for (const s of allSteps([...welcome, ...chosen, ...change, ...greeting])) {
       expect(s.step_config).not.toHaveProperty("wait_for_reply");
       expect(s.step_type).not.toBe("ask_question");
     }
@@ -161,9 +166,10 @@ describe("Universal Welcome + language choice", () => {
   });
 
   it("a tapped language is saved, then the menu goes out in that language", () => {
-    expect(chosen.map((s) => s.step_type)).toEqual(["set_language", "add_tag", "send_buttons"]);
+    expect(chosen.map((s) => s.step_type)).toEqual(["set_language", "add_tag", "add_tag", "send_buttons"]);
     expect(chosen[0].step_config.value).toBe("{{message.text}}");
-    const menu = chosen[2].step_config;
+    expect(chosen[2].step_config.tag_id).toBe("tag-lang");
+    const menu = chosen[3].step_config;
     for (const [code, body] of Object.entries(UNIVERSAL_WELCOME_BODY_TRANSLATIONS)) {
       const sent = localizeStepConfig(menu, code) as Record<string, unknown>;
       expect(sent.body).toBe(body);
@@ -171,6 +177,18 @@ describe("Universal Welcome + language choice", () => {
       expect(sent).not.toHaveProperty("translations");
     }
     expect((localizeStepConfig(menu, "en") as Record<string, unknown>).body).toBe(UNIVERSAL_WELCOME_BODY);
+  });
+
+  it("hi / hello: the language list until one is chosen, then the menu", () => {
+    const cond = greeting[0];
+    expect(cond.step_config).toEqual({ subject: "tag_presence", operand: "tag-lang" });
+    expect(cond.branches!.yes!.map((s) => s.step_type)).toEqual(["send_buttons", "add_tag"]);
+    expect(cond.branches!.yes![0]).toEqual(chosen[3]);
+    expect(cond.branches!.no!.map((s) => s.step_type)).toEqual(["send_list", "add_tag"]);
+    expect(cond.branches!.no![0]).toEqual(welcome[0].branches!.no![0]);
+    const t = greetingMenuTriggerConfig();
+    for (const yes of ["Hi", "hello there", "HALLO", "menu"]) expect(keywordTextMatches(t, yes)).toBe(true);
+    for (const no of ["his", "this is great", "SAVE", "isiZulu"]) expect(keywordTextMatches(t, no)).toBe(false);
   });
 
   it("change-language keywords don't collide with a campaign keyword", () => {

@@ -6,14 +6,15 @@
 //   1. SPOTON — Universal Welcome   catch-all → language list (once per contact)
 //   2. SPOTON — Language chosen     tap on a language → save it → campaign menu in that language
 //   3. SPOTON — Change language     LANGUAGE / TAAL / ULIMI / ULWIMI / PUO → language list
+//   4. SPOT ON — Greeting menu      hi / hello / … → language list until one is chosen, then the menu
 //
 //   node scripts/setup-universal-welcome.mjs           # dry run
 //   node scripts/setup-universal-welcome.mjs --apply   # write (backup first)
 //
-// 2 and 3 get the same on/off state as the welcome: the welcome's list
+// 2–4 get the same on/off state as the welcome: the welcome's list
 // is useless if the tap has nothing to handle it. Creates the
-// "SPOT ON welcomed" tag if missing ("Language: …" tags are created by
-// the engine on first use). Expires open reply waits of the welcome.
+// "SPOT ON welcomed" and "SPOT ON language set" tags if missing
+// ("Language: …" tags are created by the engine on first use). Expires open reply waits of the welcome.
 // The new code (set_language step, translations) must be deployed
 // BEFORE --apply on a live account. Needs Node 22.18+ and .env.local.
 
@@ -24,10 +25,13 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import {
   CHANGE_LANGUAGE,
+  GREETING_MENU,
   LANGUAGE_CHOSEN,
   UNIVERSAL_WELCOME,
   changeLanguageSteps,
   changeLanguageTriggerConfig,
+  greetingMenuSteps,
+  greetingMenuTriggerConfig,
   languageChosenSteps,
   languageChosenTriggerConfig,
   universalWelcomeSteps,
@@ -57,25 +61,27 @@ const { data: waits } = await db
   .in('status', ['pending', 'running'])
 
 const partners = [
-  { preset: LANGUAGE_CHOSEN, trigger_type: 'interactive_reply', trigger_config: languageChosenTriggerConfig(), steps: (tagId) => languageChosenSteps(tagId) },
+  { preset: LANGUAGE_CHOSEN, trigger_type: 'interactive_reply', trigger_config: languageChosenTriggerConfig(), steps: (tagId, langTagId) => languageChosenSteps(tagId, langTagId) },
   { preset: CHANGE_LANGUAGE, trigger_type: 'keyword_match', trigger_config: changeLanguageTriggerConfig(), steps: () => changeLanguageSteps() },
+  { preset: GREETING_MENU, trigger_type: 'keyword_match', trigger_config: greetingMenuTriggerConfig(), steps: (tagId, langTagId) => greetingMenuSteps(tagId, langTagId) },
 ]
+const ownNames = new Set(partners.map((p) => p.preset.name))
 const { data: existingPartners } = await db
   .from('automations')
   .select('*')
   .eq('account_id', auto.account_id)
   .in('name', partners.map((p) => p.preset.name))
 
-// Keyword clash check: no other active keyword automation may own LANGUAGE etc.
+// Keyword clash check: no other active keyword automation may own LANGUAGE, hi, etc.
 const { data: keywordAutos } = await db
   .from('automations')
   .select('name, trigger_config, is_active')
   .eq('account_id', auto.account_id)
   .eq('trigger_type', 'keyword_match')
 for (const a of keywordAutos ?? []) {
-  if (a.name === CHANGE_LANGUAGE.name || !a.is_active) continue
+  if (ownNames.has(a.name) || !a.is_active) continue
   const theirs = (a.trigger_config?.keywords ?? []).map((k) => String(k).toUpperCase())
-  const clash = CHANGE_LANGUAGE.keywords.filter((k) => theirs.includes(k))
+  const clash = [...CHANGE_LANGUAGE.keywords, ...GREETING_MENU.keywords].map((k) => k.toUpperCase()).filter((k) => theirs.includes(k))
   if (clash.length) fail(`"${a.name}" already uses ${clash.join(', ')}`)
 }
 
@@ -86,7 +92,7 @@ for (const p of partners) {
   console.log(`"${p.preset.name}": ${found ? `exists (${found.is_active ? 'active' : 'inactive'}), steps will be replaced` : 'will be created'}; on/off will match the welcome (${auto.is_active ? 'ACTIVE' : 'inactive'})`)
 }
 if (!APPLY) {
-  console.log('Would: create tag if missing, replace welcome steps with the language list, create/refresh the two partner automations, expire open waits.')
+  console.log('Would: create tags if missing, replace welcome steps with the language list, create/refresh the three partner automations, expire open waits.')
   process.exit(0)
 }
 
@@ -97,14 +103,17 @@ const partnerSteps = existingPartners.length
 fs.writeFileSync(backup, JSON.stringify({ automation: auto, automation_steps: oldSteps, open_waits: waits, partners: existingPartners, partner_steps: partnerSteps }, null, 1))
 console.log('backup →', path.relative(root, backup))
 
-// Tag
-let { data: tag } = await db.from('tags').select('id').eq('account_id', auto.account_id).eq('name', UNIVERSAL_WELCOME.tagName).maybeSingle()
-if (!tag) {
-  const res = await db.from('tags').insert({ account_id: auto.account_id, user_id: auto.user_id, name: UNIVERSAL_WELCOME.tagName, color: '#e11d48' }).select('id').single()
-  if (res.error) fail(`tag insert: ${res.error.message}`)
-  tag = res.data
-  console.log(`✔ created tag "${UNIVERSAL_WELCOME.tagName}"`)
-} else console.log(`✔ tag "${UNIVERSAL_WELCOME.tagName}" exists`)
+// Tags
+async function ensureTag(name, color) {
+  const { data } = await db.from('tags').select('id').eq('account_id', auto.account_id).eq('name', name).maybeSingle()
+  if (data) { console.log(`✔ tag "${name}" exists`); return data }
+  const res = await db.from('tags').insert({ account_id: auto.account_id, user_id: auto.user_id, name, color }).select('id').single()
+  if (res.error) fail(`tag insert "${name}": ${res.error.message}`)
+  console.log(`✔ created tag "${name}"`)
+  return res.data
+}
+const tag = await ensureTag(UNIVERSAL_WELCOME.tagName, '#e11d48')
+const langTag = await ensureTag(LANGUAGE_CHOSEN.tagName, '#f59e0b')
 
 /** Builder tree → automation_steps rows (same walk as steps-tree.ts insertSteps). */
 function flatten(automationId, tree) {
@@ -153,7 +162,7 @@ for (const p of partners) {
     if (res.error) fail(`create "${p.preset.name}": ${res.error.message}`)
     row = res.data
   }
-  const n = await replaceSteps(row.id, p.steps(tag.id), p.preset.name)
+  const n = await replaceSteps(row.id, p.steps(tag.id, langTag.id), p.preset.name)
   const upd = await db
     .from('automations')
     .update({ description: p.preset.description, trigger_type: p.trigger_type, trigger_config: p.trigger_config, is_active: auto.is_active })
