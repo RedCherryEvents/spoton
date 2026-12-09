@@ -8,6 +8,8 @@
 // Only `import type` here, so plain Node can load this file.
 
 import type { AutomationTriggerType, CampaignSettings, CampaignFieldType } from '@/types'
+// Explicit .ts so plain Node (the setup scripts) can load this file.
+import { OUTSURANCE_TRANSLATIONS as T, closingStepConfig, translationsFor } from './translations.ts'
 
 export const OUTSURANCE_WHATSAPP_DISPLAY = '+27 79 863 7339'
 export const OUTSURANCE_WHATSAPP_NUMBER = '27798637339'
@@ -92,7 +94,12 @@ export function outsuranceSteps(campaignId: string): PresetStep[] {
     { step_type: 'campaign_add_entry', step_config: { campaign_id: campaignId } },
     {
       step_type: 'ask_question',
-      step_config: { text: OUTSURANCE_MESSAGES.welcome, var_key: OUTSURANCE_NAME_VAR, timeout_hours: 24 },
+      step_config: {
+        text: OUTSURANCE_MESSAGES.welcome,
+        var_key: OUTSURANCE_NAME_VAR,
+        timeout_hours: 24,
+        translations: translationsFor('text', T.welcome),
+      },
     },
     {
       step_type: 'validate',
@@ -103,13 +110,17 @@ export function outsuranceSteps(campaignId: string): PresetStep[] {
         on_invalid: 'retry',
         retry_text: OUTSURANCE_MESSAGES.retry,
         max_attempts: 3,
+        translations: translationsFor('retry_text', T.retry),
       },
     },
     { step_type: 'campaign_set_field', step_config: { field_key: 'name', value: name } },
     // Round robin resolves to an account member; switch to a specific
     // agent in the builder if one handles OUTsurance leads.
     { step_type: 'assign_conversation', step_config: { mode: 'round_robin' } },
-    { step_type: 'send_message', step_config: { text: OUTSURANCE_MESSAGES.callback } },
+    {
+      step_type: 'send_message',
+      step_config: { text: OUTSURANCE_MESSAGES.callback, translations: translationsFor('text', T.callback) },
+    },
     {
       step_type: 'notify_agent',
       step_config: {
@@ -118,6 +129,6 @@ export function outsuranceSteps(campaignId: string): PresetStep[] {
       },
     },
     { step_type: 'campaign_set_status', step_config: { campaign_id: campaignId, status: 'completed' } },
-    { step_type: 'send_message', step_config: { text: OUTSURANCE_MESSAGES.closing } },
+    { step_type: 'send_message', step_config: closingStepConfig(OUTSURANCE_MESSAGES.closing) },
   ]
 }

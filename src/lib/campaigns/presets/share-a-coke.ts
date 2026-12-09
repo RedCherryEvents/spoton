@@ -5,6 +5,13 @@
 // Pure data, no database ids. Only `import type`, so plain Node can load it.
 
 import type { AutomationTriggerType, CampaignSettings, CampaignFieldType } from '@/types'
+// Explicit .ts so plain Node (the setup scripts) can load this file.
+import {
+  SHARE_A_COKE_TRANSLATIONS as T,
+  campaignMessageTranslations,
+  closingStepConfig,
+  translationsFor,
+} from './translations.ts'
 
 export const SHARE_A_COKE_KEYWORD = 'SHARE'
 export const SHARE_A_COKE_ADVERT = 'https://www.youtube.com/watch?v=0Ab-F7Y3IXc'
@@ -29,6 +36,8 @@ export const SHARE_A_COKE_CAMPAIGN = {
       'Thanks for your interest in Share a Coke! The competition is not open for entries right now. Please see the official terms and conditions for the competition dates.',
     duplicate_message:
       "You've already entered Share a Coke. Only one entry per WhatsApp number is allowed. Good luck! Please refer to the official terms and conditions for eligibility, closing dates and winner selection.",
+    // The two replies above in the customer's chosen language.
+    translations: campaignMessageTranslations({ duplicate_message: T.duplicate, closed_message: T.closed }),
   } satisfies CampaignSettings,
 }
 
@@ -92,7 +101,12 @@ export function shareACokeSteps(campaignId: string): PresetStep[] {
     { step_type: 'campaign_add_entry', step_config: { campaign_id: campaignId } },
     {
       step_type: 'ask_question',
-      step_config: { text: SHARE_A_COKE_MESSAGES.welcome, var_key: SHARE_A_COKE_ANSWER_VAR, timeout_hours: 24 },
+      step_config: {
+        text: SHARE_A_COKE_MESSAGES.welcome,
+        var_key: SHARE_A_COKE_ANSWER_VAR,
+        timeout_hours: 24,
+        translations: translationsFor('text', T.welcome),
+      },
     },
     {
       step_type: 'validate',
@@ -103,6 +117,7 @@ export function shareACokeSteps(campaignId: string): PresetStep[] {
         on_invalid: 'retry',
         retry_text: SHARE_A_COKE_MESSAGES.retry,
         max_attempts: 3,
+        translations: translationsFor('retry_text', T.retry),
       },
     },
     {
@@ -110,7 +125,10 @@ export function shareACokeSteps(campaignId: string): PresetStep[] {
       step_config: { field_key: 'answer', value: `{{vars.${SHARE_A_COKE_ANSWER_VAR}}}` },
     },
     { step_type: 'campaign_set_status', step_config: { campaign_id: campaignId, status: 'completed' } },
-    { step_type: 'send_message', step_config: { text: SHARE_A_COKE_MESSAGES.confirmation } },
-    { step_type: 'send_message', step_config: { text: SHARE_A_COKE_MESSAGES.closing } },
+    {
+      step_type: 'send_message',
+      step_config: { text: SHARE_A_COKE_MESSAGES.confirmation, translations: translationsFor('text', T.confirmation) },
+    },
+    { step_type: 'send_message', step_config: closingStepConfig(SHARE_A_COKE_MESSAGES.closing) },
   ]
 }

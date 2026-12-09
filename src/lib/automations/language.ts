@@ -95,3 +95,23 @@ export function localizeStepConfig<T extends object>(config: T, language: string
   }
   return out as T
 }
+
+/**
+ * A campaign reply (closed_message / duplicate_message) in the contact's
+ * language: settings.translations[code][key] when set, else the English
+ * setting. Null when neither is set.
+ */
+export function localizedCampaignMessage(
+  settings: { translations?: unknown } & Partial<Record<'closed_message' | 'duplicate_message', string>> | null | undefined,
+  key: 'closed_message' | 'duplicate_message',
+  language: string | null | undefined,
+): string | null {
+  const base = settings?.[key]?.trim() || null
+  const code = normalizeLanguage(language)
+  if (!code || code === DEFAULT_LANGUAGE) return base
+  const all = settings?.translations
+  const variant = all && typeof all === 'object' ? (all as Record<string, unknown>)[code] : null
+  const text = variant && typeof variant === 'object' ? (variant as Record<string, unknown>)[key] : null
+  // Only send a translation when the English message is on too.
+  return base && typeof text === 'string' && text.trim() ? text.trim() : base
+}

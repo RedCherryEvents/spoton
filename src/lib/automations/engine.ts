@@ -1305,6 +1305,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         assignedAgentId: args.context.agent_id ?? args.context.conversation?.assignee ?? null,
         source: 'automation',
         messageText: args.context.message_text,
+        language: args.context.contact?.language,
       })
       if ('error' in result) throw new Error(result.error)
       if ('closed' in result) {

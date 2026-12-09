@@ -8,6 +8,16 @@
 
 import type { CampaignFieldType } from '@/types'
 import type { LanguageCode } from '@/lib/automations/language'
+// Explicit .ts so plain Node (the setup scripts) can load this file.
+import {
+  BMW_TRANSLATIONS,
+  CLOSING_TRANSLATIONS,
+  GREETING_KEYWORDS_BY_LANGUAGE,
+  closingStepConfig,
+  translationsFor,
+} from './translations.ts'
+
+export { CLOSING_TRANSLATIONS }
 
 /** Every SPOT ON campaign automation and flow ends with this. */
 export const CAMPAIGN_CLOSING =
@@ -69,19 +79,25 @@ const BMW_BUTTONS = [
 // Each branch completes the entry and sends the closing itself: after a
 // wait inside a branch (the test-drive question) the engine resumes and
 // finishes that branch only, so steps after the condition wouldn't run.
-function bmwRoute(campaignId: string, interest: string, ack: string, extra: PresetStep[] = []): PresetStep[] {
+function bmwRoute(
+  campaignId: string,
+  interest: string,
+  ack: string,
+  ackTranslations: (typeof BMW_TRANSLATIONS)['infoAck'],
+  extra: PresetStep[] = [],
+): PresetStep[] {
   return [
     { step_type: 'campaign_set_field', step_config: { field_key: 'interest', value: interest } },
     ...extra,
     { step_type: 'add_note', step_config: { text: `BMW Test Drive Experience: customer chose "${interest}".` } },
     { step_type: 'assign_conversation', step_config: { mode: 'round_robin' } },
-    { step_type: 'send_message', step_config: { text: ack } },
+    { step_type: 'send_message', step_config: { text: ack, translations: translationsFor('text', ackTranslations) } },
     {
       step_type: 'notify_agent',
       step_config: { title: `BMW Test Drive: ${interest}`, body: '{{contact.name}} ({{contact.phone}}) chose ' + interest + '.' },
     },
     { step_type: 'campaign_set_status', step_config: { campaign_id: campaignId, status: 'completed' } },
-    { step_type: 'send_message', step_config: { text: CAMPAIGN_CLOSING } },
+    { step_type: 'send_message', step_config: closingStepConfig(CAMPAIGN_CLOSING) },
   ]
 }
 
@@ -97,6 +113,7 @@ export function bmwSteps(campaignId: string): PresetStep[] {
         wait_for_reply: true,
         var_key: 'interest',
         timeout_hours: 24,
+        translations: translationsFor('body', BMW_TRANSLATIONS.welcome),
       },
     },
     {
@@ -108,16 +125,22 @@ export function bmwSteps(campaignId: string): PresetStep[] {
         on_invalid: 'retry',
         retry_text: BMW_MESSAGES.retry,
         max_attempts: 3,
+        translations: translationsFor('retry_text', BMW_TRANSLATIONS.retry),
       },
     },
     {
       step_type: 'condition',
       step_config: { subject: 'message_content', operand: 'test' },
       branches: {
-        yes: bmwRoute(campaignId, 'Test drive', BMW_MESSAGES.testDriveAck, [
+        yes: bmwRoute(campaignId, 'Test drive', BMW_MESSAGES.testDriveAck, BMW_TRANSLATIONS.testDriveAck, [
           {
             step_type: 'ask_question',
-            step_config: { text: BMW_MESSAGES.testDriveQuestion, var_key: 'test_drive_details', timeout_hours: 24 },
+            step_config: {
+              text: BMW_MESSAGES.testDriveQuestion,
+              var_key: 'test_drive_details',
+              timeout_hours: 24,
+              translations: translationsFor('text', BMW_TRANSLATIONS.testDriveQuestion),
+            },
           },
           {
             step_type: 'campaign_set_field',
@@ -129,8 +152,8 @@ export function bmwSteps(campaignId: string): PresetStep[] {
             step_type: 'condition',
             step_config: { subject: 'message_content', operand: 'info' },
             branches: {
-              yes: bmwRoute(campaignId, 'BMW information', BMW_MESSAGES.infoAck),
-              no: bmwRoute(campaignId, 'Contact BMW team', BMW_MESSAGES.contactAck),
+              yes: bmwRoute(campaignId, 'BMW information', BMW_MESSAGES.infoAck, BMW_TRANSLATIONS.infoAck),
+              no: bmwRoute(campaignId, 'Contact BMW team', BMW_MESSAGES.contactAck, BMW_TRANSLATIONS.contactAck),
             },
           },
         ],
@@ -356,8 +379,8 @@ export const LANGUAGE_CHOSEN = {
 export const GREETING_MENU = {
   name: 'SPOT ON — Greeting menu',
   description:
-    'Customer says hi / hello / hey / hallo / menu / start → the language list if no language is chosen yet (tag "SPOT ON language set"), else the campaign menu in their language.',
-  keywords: ['hi', 'hello', 'hey', 'hallo', 'menu', 'start'],
+    'Customer greets in any language (hi / hello / hallo / sawubona / molo / dumela / menu / start …) → the language list if no language is chosen yet (tag "SPOT ON language set"), else the campaign menu in their language.',
+  keywords: Object.values(GREETING_KEYWORDS_BY_LANGUAGE).flat(),
 }
 
 export const CHANGE_LANGUAGE = {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { closingStepConfig } from "./translations";
 import {
   BMW_FIELDS,
   CAMPAIGN_CLOSING,
@@ -73,7 +74,7 @@ describe("BMW test-drive automation", () => {
     expect(all).toHaveLength(3);
     for (const p of all) {
       expect(p.at(-2)).toEqual({ step_type: "campaign_set_status", step_config: { campaign_id: CAMPAIGN, status: "completed" } });
-      expect(p.at(-1)).toEqual({ step_type: "send_message", step_config: { text: CAMPAIGN_CLOSING } });
+      expect(p.at(-1)).toEqual({ step_type: "send_message", step_config: closingStepConfig(CAMPAIGN_CLOSING) });
     }
   });
 

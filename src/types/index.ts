@@ -887,6 +887,11 @@ export interface CampaignSettings {
   closed_message?: string;
   /** Sent (and the run ends) when an entry would be a duplicate. */
   duplicate_message?: string;
+  /**
+   * The two replies above in other languages, keyed by language code
+   * (af, zu, xh, st). Sent to contacts who chose that language.
+   */
+  translations?: Partial<Record<string, { closed_message?: string; duplicate_message?: string }>>;
 }
 
 export interface CampaignDraw {

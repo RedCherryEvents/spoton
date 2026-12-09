@@ -9,6 +9,7 @@ import { appendEntryEvent } from '@/lib/campaigns/events'
 import { normalizeEntryStatus } from '@/lib/campaigns/status'
 import { campaignEntryGate, type EntryClosedReason } from '@/lib/campaigns/entry-gate'
 import { supabaseAdmin } from './admin-client'
+import { localizedCampaignMessage } from './language'
 
 export interface CampaignSnapshot {
   id: string
@@ -95,6 +96,8 @@ export interface AddCampaignEntryArgs {
   assignedAgentId?: string | null
   source?: string
   messageText?: string | null
+  /** The contact's chosen language, for the closed / duplicate replies. */
+  language?: string | null
 }
 
 export interface AddCampaignEntryResult {
@@ -135,8 +138,7 @@ export async function addCampaignEntry(
   // Status, opening/closing dates, and test numbers while Draft.
   const gate = campaignEntryGate(campaign, contact.phone)
   if (!gate.open) {
-    const message = campaign.settings?.closed_message?.trim()
-    return { closed: gate.reason, message: message || null }
+    return { closed: gate.reason, message: localizedCampaignMessage(campaign.settings, 'closed_message', args.language) }
   }
 
   const open = await loadOpenEntry(args.accountId, args.campaignId, args.contactId)
@@ -227,7 +229,7 @@ export async function addCampaignEntry(
     created: true,
     duplicate: isDuplicate,
     test: gate.test,
-    duplicateMessage: isDuplicate ? campaign.settings?.duplicate_message?.trim() || null : null,
+    duplicateMessage: isDuplicate ? localizedCampaignMessage(campaign.settings, 'duplicate_message', args.language) : null,
   }
 }
 
